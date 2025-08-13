@@ -1,15 +1,21 @@
 package com.example.spring_ai_demo.service;
 
+import com.example.spring_ai_demo.dto.BillItem;
 import com.example.spring_ai_demo.dto.ChatRequest;
+import com.example.spring_ai_demo.dto.ExpenseInfo;
+import com.example.spring_ai_demo.dto.FilmInfo;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @Service
 public class ChatService {
@@ -17,7 +23,7 @@ public class ChatService {
     public ChatService(ChatClient.Builder builder) {
         chatClient = builder.build();
     }
-    public String chat(ChatRequest request) {
+    public ExpenseInfo chat(ChatRequest request) {
         SystemMessage systemMessage = new SystemMessage(
                 """
                 You are Trong.AI
@@ -28,10 +34,10 @@ public class ChatService {
         return chatClient
                 .prompt(prompt)
                 .call()
-                .content();
+                .entity(ExpenseInfo.class);
     }
 
-    public String chatWithImage(MultipartFile file, String message) {
+    public List<BillItem> chatWithImage(MultipartFile file, String message) {
         Media media = Media.builder()
                 .mimeType(MimeTypeUtils.parseMimeType(file.getContentType()))
                 .data(file.getResource())
@@ -46,6 +52,7 @@ public class ChatService {
                 .user(promptUserSpec ->
                         promptUserSpec.media(media).text(message))
                 .call()
-                .content();
+                .entity(new ParameterizedTypeReference<List<BillItem>>() {
+                });
     }
 }
